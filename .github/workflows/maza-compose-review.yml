@@ -42,3 +42,9 @@ jobs:
         env:
           REQUIRE_COMPOSE_VALIDATION: "1"
         run: python -m pytest -q generator/tests
+
+      - name: Exercise generated private network and mounted secret boundaries
+        if: github.repository == 'SamiAhmed7777/bitcart-docker' && github.event_name == 'push'
+        env:
+          REQUIRE_RUNTIME_TOPOLOGY: "1"
+        run: python -m pytest -q generator/tests/test_maza_runtime_topology.py

@@ -71,3 +71,20 @@ application retains its default network for ordinary services; node and
 adapter have no host RPC publishing. The bridge is not marked internal
 because the independently configured node needs outbound peer connections.
 Choose a non-overlapping private IPv4 subnet.
+
+### Disconnected network runtime probe
+
+The fork-only push CI also runs the generated node/adapter and backend/worker
+network declarations using inert Python socket probes substituted for every
+image. Both networks are made internal for this test, no host ports are
+published, and only fixture credentials are mounted. It verifies a shared
+node/adapter network namespace, actual UID-owned mode-0400 file secrets,
+read-only roots, both application service routes to the adapter, failure to
+reach native loopback RPC from those services, and failure of a default-only
+service to connect to the adapter by numeric private IP. Containers, networks
+and volumes are removed afterward. The fixture uses an ordinary Python test
+image, not released node, adapter or Bitcart images; no blockchain is started.
+This proves a runtime network boundary, not actual payment checkout or
+production deployment. A full integrated run still requires the reviewed
+real images, mainnet sync evidence and the released SDK. Never weaken the
+loopback-only native fixture guard to make the production bridge test pass.
