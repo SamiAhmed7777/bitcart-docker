@@ -187,6 +187,7 @@ def generate(components: OrderedSet, settings: Settings):
     services: dict | list = []
     networks: dict | list = []
     volumes: dict | list = []
+    secrets: dict | list = []
     for i in components:
         doc = load_component(i)
         if doc.get("services"):
@@ -195,16 +196,21 @@ def generate(components: OrderedSet, settings: Settings):
             networks.append(doc["networks"])
         if doc.get("volumes"):
             volumes.append(doc["volumes"])
+        if doc.get("secrets"):
+            secrets.append(doc["secrets"])
     services = merge(services)
     rules = load_rules()
     execute_rules(rules, services, settings)
     networks = {j: i[j] for i in networks for j in i}
     volumes = {j: i[j] for i in volumes for j in i}
-    return {
+    config = {
         "services": services,
         "networks": networks,
         "volumes": volumes,
     }
+    if secrets:
+        config["secrets"] = merge(secrets)
+    return config
 
 
 def save(data, out_path=GENERATED_PATH):

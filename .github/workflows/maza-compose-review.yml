@@ -1,0 +1,50 @@
+name: MAZA Compose Review
+
+on:
+  push:
+    branches: [integration/maza-docker]
+  pull_request:
+    paths:
+      - generator/**
+      - .github/workflows/maza-compose-review.yml
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  compose:
+    name: compose
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    strategy:
+      matrix:
+        os: [ubuntu-24.04]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Install declared generator dependencies
+        run: python -m pip install ./generator pytest==9.2.0 pytest-cov==7.1.0 pytest-durations==1.11.0
+      - name: Validate generated configuration using Docker Compose
+        env:
+          REQUIRE_COMPOSE_VALIDATION: "1"
+        run: python -m pytest -q generator/tests
+
+      - name: Exercise generated private network and mounted secret boundaries
+        if: github.repository == 'SamiAhmed7777/bitcart-docker' && github.event_name == 'push'
+        env:
+          REQUIRE_RUNTIME_TOPOLOGY: "1"
+        run: python -m pytest -q generator/tests/test_maza_runtime_topology.py
