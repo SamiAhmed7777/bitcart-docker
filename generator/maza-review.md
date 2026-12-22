@@ -14,8 +14,10 @@ The node image must be an independently administered Maza Core node with
 persistent /data, a dedicated wallet that can allocate legacy P2PKH
 addresses, and configuration loaded from `MAZA_NODE_CONFIG_FILE`
 (container path /run/secrets/maza-node-config). This environment variable
-is a proposed image contract, not an assertion that an existing native
-image implements it. The node must listen for native RPC only on loopback
+is implemented by the unpublished Bitcart MAZA node review image, not an
+officially released image. The node runs as UID/GID 10002 with a read-only
+root filesystem, dropped capabilities and a /tmp tmpfs; the node config
+must be readable by UID 10002. The node must listen for native RPC only on loopback
 within its container namespace; provide its explicit native RPC port.
 The receive service shares that network namespace and the application
 uses mazacoin:5013, not the native RPC. Neither port is published to the

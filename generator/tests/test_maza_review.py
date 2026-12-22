@@ -13,6 +13,12 @@ def test_maza_review_component(monkeypatch):
     assert "triangles" not in services
     assert "triangles-receive" not in services
     assert services["mazacoin"]["image"].startswith("${MAZA_NODE_IMAGE:?")
+    node = services["mazacoin"]
+    assert node["user"] == "10002:10002"
+    assert node["read_only"] is True
+    assert node["tmpfs"] == ["/tmp"]
+    assert node["cap_drop"] == ["ALL"]
+    assert node["security_opt"] == ["no-new-privileges:true"]
     adapter = services["mazacoin-receive"]
     assert adapter["image"].startswith("${MAZA_RECEIVE_IMAGE:?")
     assert adapter["environment"]["MAZA_NETWORK"] == "mainnet"

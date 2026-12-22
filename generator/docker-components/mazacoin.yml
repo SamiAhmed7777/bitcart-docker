@@ -4,6 +4,11 @@ services:
     restart: unless-stopped
     networks: [maza-rpc]
     image: ${MAZA_NODE_IMAGE:?provide reviewed immutable Maza Core node image}
+    user: "10002:10002"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       MAZA_NODE_CONFIG_FILE: /run/secrets/maza-node-config
     volumes:

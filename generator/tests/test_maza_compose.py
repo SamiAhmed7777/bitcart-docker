@@ -42,7 +42,13 @@ def test_maza_compose_config(monkeypatch, tmp_path):
     result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
     config = json.loads(result.stdout)
     services = config["services"]
-    assert not services["mazacoin"].get("ports")
+    node = services["mazacoin"]
+    assert not node.get("ports")
+    assert node["user"] == "10002:10002"
+    assert node["read_only"] is True
+    assert "/tmp" in node["tmpfs"]
+    assert node["cap_drop"] == ["ALL"]
+    assert node["security_opt"] == ["no-new-privileges:true"]
     assert not services["mazacoin-receive"].get("ports")
     assert services["mazacoin-receive"]["network_mode"] == "service:mazacoin"
     assert {n for n, s in services.items() if "maza-rpc" in s.get("networks", {})} == {"mazacoin", "backend", "worker"}
