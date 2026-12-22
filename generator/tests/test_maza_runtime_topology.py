@@ -11,6 +11,7 @@ import uuid
 
 import oyaml as yaml
 import pytest
+
 from generator.generator import generate_config
 
 CURRENCY = "maza"
