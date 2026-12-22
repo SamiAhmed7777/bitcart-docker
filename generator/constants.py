@@ -24,6 +24,7 @@ CRYPTOS = {
     "matic": {"component": "polygon"},
     "trx": {"component": "tron"},
     "grs": {"component": "groestlcoin"},
+    "tri": {"component": "triangles"},
     "xmr": {"component": "monero"},
 }
 TOR_CRYPTOS = {"btc": CRYPTOS["btc"]}  # cryptos to enable tor proxy for
