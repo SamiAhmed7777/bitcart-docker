@@ -1,0 +1,83 @@
+# Review candidate: no official images are available yet.
+services:
+  mazacoin:
+    restart: unless-stopped
+    networks: [maza-rpc]
+    image: ${MAZA_NODE_IMAGE:?provide reviewed immutable Maza Core node image}
+    environment:
+      MAZA_NODE_CONFIG_FILE: /run/secrets/maza-node-config
+    volumes:
+      - mazacoin_datadir:/data
+    secrets:
+      - maza-node-config
+
+  mazacoin-receive:
+    restart: unless-stopped
+    image: ${MAZA_RECEIVE_IMAGE:?provide reviewed immutable receive adapter image}
+    network_mode: service:mazacoin
+    depends_on:
+      - mazacoin
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MAZA_NETWORK: mainnet
+      MAZA_HOST: "0.0.0.0"
+      MAZA_PORT: "5013"
+      MAZA_RPC_CIDR: ${MAZA_RPC_CIDR:?private Bitcart IPv4 CIDR}
+      MAZA_NATIVE_RPC_PORT: ${MAZA_NATIVE_RPC_PORT:?native RPC bound to loopback}
+      MAZA_WALLET_ALIAS: ${MAZA_WALLET_ALIAS:?dedicated wallet alias}
+      MAZA_LOGIN: ${MAZA_LOGIN:?explicit RPC login}
+      MAZA_PASSWORD: ${MAZA_PASSWORD:?explicit strong RPC password}
+      MAZA_NATIVE_LOGIN_FILE: /run/secrets/maza-native-login
+      MAZA_NATIVE_PASSWORD_FILE: /run/secrets/maza-native-password
+    volumes:
+      - mazacoin_receipts:/data
+    secrets:
+      - maza-native-login
+      - maza-native-password
+
+  backend:
+    networks: [default, maza-rpc]
+    depends_on:
+      - mazacoin-receive
+    environment:
+      MAZA_HOST: mazacoin
+      MAZA_PORT: "5013"
+      MAZA_NETWORK: mainnet
+      MAZA_LIGHTNING: "false"
+      MAZA_LOGIN: ${MAZA_LOGIN:?explicit RPC login}
+      MAZA_PASSWORD: ${MAZA_PASSWORD:?explicit strong RPC password}
+
+  worker:
+    networks: [default, maza-rpc]
+    depends_on:
+      - mazacoin-receive
+    environment:
+      MAZA_HOST: mazacoin
+      MAZA_PORT: "5013"
+      MAZA_NETWORK: mainnet
+      MAZA_LIGHTNING: "false"
+      MAZA_LOGIN: ${MAZA_LOGIN:?explicit RPC login}
+      MAZA_PASSWORD: ${MAZA_PASSWORD:?explicit strong RPC password}
+
+networks:
+  default:
+  maza-rpc:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${MAZA_RPC_CIDR:?dedicated private Bitcart IPv4 CIDR}
+
+volumes:
+  mazacoin_datadir:
+  mazacoin_receipts:
+
+secrets:
+  maza-node-config:
+    file: ${MAZA_NODE_CONFIG_FILE:?node configuration file}
+  maza-native-login:
+    file: ${MAZA_NATIVE_LOGIN_FILE:?native RPC login file}
+  maza-native-password:
+    file: ${MAZA_NATIVE_PASSWORD_FILE:?native RPC password file}
