@@ -1,0 +1,83 @@
+# Review candidate: no official images are available yet.
+services:
+  triangles:
+    restart: unless-stopped
+    networks: [tri-rpc]
+    image: ${TRI_NODE_IMAGE:?provide reviewed immutable Classic node image}
+    environment:
+      TRI_NODE_CONFIG_FILE: /run/secrets/tri-node-config
+    volumes:
+      - triangles_datadir:/data
+    secrets:
+      - tri-node-config
+
+  triangles-receive:
+    restart: unless-stopped
+    image: ${TRI_RECEIVE_IMAGE:?provide reviewed immutable receive adapter image}
+    network_mode: service:triangles
+    depends_on:
+      - triangles
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TRI_NETWORK: mainnet
+      TRI_HOST: "0.0.0.0"
+      TRI_PORT: "5012"
+      TRI_RPC_CIDR: ${TRI_RPC_CIDR:?private Bitcart IPv4 CIDR}
+      TRI_NATIVE_RPC_PORT: ${TRI_NATIVE_RPC_PORT:?native RPC bound to loopback}
+      TRI_WALLET_ALIAS: ${TRI_WALLET_ALIAS:?dedicated wallet alias}
+      TRI_LOGIN: ${TRI_LOGIN:?explicit RPC login}
+      TRI_PASSWORD: ${TRI_PASSWORD:?explicit strong RPC password}
+      TRI_NATIVE_LOGIN_FILE: /run/secrets/tri-native-login
+      TRI_NATIVE_PASSWORD_FILE: /run/secrets/tri-native-password
+    volumes:
+      - triangles_receipts:/data
+    secrets:
+      - tri-native-login
+      - tri-native-password
+
+  backend:
+    networks: [default, tri-rpc]
+    depends_on:
+      - triangles-receive
+    environment:
+      TRI_HOST: triangles
+      TRI_PORT: "5012"
+      TRI_NETWORK: mainnet
+      TRI_LIGHTNING: "false"
+      TRI_LOGIN: ${TRI_LOGIN:?explicit RPC login}
+      TRI_PASSWORD: ${TRI_PASSWORD:?explicit strong RPC password}
+
+  worker:
+    networks: [default, tri-rpc]
+    depends_on:
+      - triangles-receive
+    environment:
+      TRI_HOST: triangles
+      TRI_PORT: "5012"
+      TRI_NETWORK: mainnet
+      TRI_LIGHTNING: "false"
+      TRI_LOGIN: ${TRI_LOGIN:?explicit RPC login}
+      TRI_PASSWORD: ${TRI_PASSWORD:?explicit strong RPC password}
+
+networks:
+  default:
+  tri-rpc:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${TRI_RPC_CIDR:?dedicated private Bitcart IPv4 CIDR}
+
+volumes:
+  triangles_datadir:
+  triangles_receipts:
+
+secrets:
+  tri-node-config:
+    file: ${TRI_NODE_CONFIG_FILE:?node configuration file}
+  tri-native-login:
+    file: ${TRI_NATIVE_LOGIN_FILE:?native RPC login file}
+  tri-native-password:
+    file: ${TRI_NATIVE_PASSWORD_FILE:?native RPC password file}
