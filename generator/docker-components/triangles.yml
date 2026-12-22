@@ -4,6 +4,11 @@ services:
     restart: unless-stopped
     networks: [tri-rpc]
     image: ${TRI_NODE_IMAGE:?provide reviewed immutable Classic node image}
+    user: "10002:10002"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       TRI_NODE_CONFIG_FILE: /run/secrets/tri-node-config
     volumes:

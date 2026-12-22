@@ -12,7 +12,12 @@ Required image references: `TRI_NODE_IMAGE`, `TRI_RECEIVE_IMAGE`, and
 `TRI_BITCART_IMAGE`. The node image contract is an independently administered
 Classic node using /data and reading its configuration from
 `TRI_NODE_CONFIG_FILE` (container path /run/secrets/tri-node-config). No
-official image satisfying that contract has yet been demonstrated. Bind its
+officially released image satisfying that contract exists yet. The node
+runs as UID/GID 10002 with a read-only root filesystem, dropped
+capabilities, and a /tmp tmpfs for Classic's owner-only temporary RPC
+configuration. The mounted config must be readable by UID 10002; the
+review candidate launcher accepts only RPC user, password and port.
+Bind its
 native RPC to loopback in its container namespace. The adapter shares this
 network namespace; nothing publishes either RPC port to the host. The
 application connects to triangles:5012 only. An explicit non-overlapping private `TRI_RPC_CIDR` is required; the

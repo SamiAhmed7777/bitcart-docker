@@ -11,6 +11,12 @@ def test_tri_review_component(monkeypatch):
     assert generate_metadata()["cryptos"] == ["btc", "tri"]
     assert services["bitcoin"]
     assert services["triangles"]["image"].startswith("${TRI_NODE_IMAGE:?")
+    node = services["triangles"]
+    assert node["user"] == "10002:10002"
+    assert node["read_only"] is True
+    assert node["tmpfs"] == ["/tmp"]
+    assert node["cap_drop"] == ["ALL"]
+    assert node["security_opt"] == ["no-new-privileges:true"]
     adapter = services["triangles-receive"]
     assert adapter["image"].startswith("${TRI_RECEIVE_IMAGE:?")
     assert adapter["network_mode"] == "service:triangles"

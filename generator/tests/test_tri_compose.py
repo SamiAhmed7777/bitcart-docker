@@ -42,7 +42,13 @@ def test_tri_compose_config(monkeypatch, tmp_path):
     result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
     config = json.loads(result.stdout)
     services = config["services"]
-    assert not services["triangles"].get("ports")
+    node = services["triangles"]
+    assert not node.get("ports")
+    assert node["user"] == "10002:10002"
+    assert node["read_only"] is True
+    assert "/tmp" in node["tmpfs"]
+    assert node["cap_drop"] == ["ALL"]
+    assert node["security_opt"] == ["no-new-privileges:true"]
     assert not services["triangles-receive"].get("ports")
     assert services["triangles-receive"]["network_mode"] == "service:triangles"
     assert {n for n, s in services.items() if "tri-rpc" in s.get("networks", {})} == {"triangles", "backend", "worker"}
